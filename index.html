@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sinjalizimet klinike dhe Alert Fatigue</title>
+<meta name="claude:search" content="Faqe interaktive në shqip që shpjegon sinjalizimet klinike në sistemet e shëndetësisë dhe lodhjen nga sinjalizimet (alert fatigue). Përfshin një demo të plotë të një kartele elektronike me sistem mbështetjeje vendimesh që kontrollon alergjitë, ndërveprimet e barnave, dozat dhe kundërindikacionet, një lojë që simulon lodhjen nga sinjalizimet dhe krahasim mes sistemit tradicional dhe atij inteligjent me nivele. Stil paneli kontrolli me të zezë, çelik dhe të kuq alarmi.">
+<meta name="description" content="Projekt interaktiv: Sinjalizimet klinike dhe Alert Fatigue — problemi, teknologjia, sfida dhe zgjidhjet, me demo të një sistemi CDSS.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<a class="skip" href="#demo">Kalo te demo</a>
+
+<header class="top" id="top">
+  <div class="wrap bar">
+    <a class="brand" href="#hero" aria-label="Fillimi">
+      <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#e8251a"/><path d="M4 17h6l3-7 4 13 3-6h8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Sinjalizimet klinike</span>
+    </a>
+    <nav class="nav scroll" aria-label="Seksionet">
+      <a href="#problemi">Problemi</a>
+      <a href="#teknologjia">Teknologjia</a>
+      <a href="#sfida">Sfida</a>
+      <a href="#zgjidhjet">Zgjidhjet</a>
+      <a href="#demo" class="nav-demo">Demo</a>
+    </nav>
+    <button class="btn ghost sm" id="presentBtn" type="button" title="Modaliteti i prezantimit (P)">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 4h18v12H3zM8 20h8M12 16v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>Prezanto</span>
+    </button>
+  </div>
+  <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+</header>
+
+<main>
+
+<!-- ============ HERO ============ -->
+<section class="hero band-dark slide" id="hero" data-title="Hyrje">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="kicker">Projekt · Informatika shëndetësore dhe siguria e pacientit</p>
+      <h1>Sinjalizimet klinike dhe Alert Fatigue</h1>
+      <p class="lead">Sistemet elektronike i paralajmërojnë mjekët për alergji, ndërveprime barnash dhe doza të rrezikshme. Por kur paralajmërimet janë shumë, ato injorohen — edhe ato që shpëtojnë jetë. Kjo faqe tregon si funksionojnë, ku dështojnë dhe si mund të bëhen më të zgjuara.</p>
+      <div class="cta">
+        <a class="btn primary" href="#demo">Hap demon e sistemit</a>
+        <a class="btn ghost" href="#sfida-sim">Provo simulimin e lodhjes</a>
+      </div>
+      <ol class="flow" aria-label="Rrjedha logjike e projektit">
+        <li><a href="#problemi"><b>1</b>Problemi</a></li>
+        <li><a href="#teknologjia"><b>2</b>Teknologjia</a></li>
+        <li><a href="#sfida"><b>3</b>Sfida</a></li>
+        <li><a href="#zgjidhjet"><b>4</b>Zgjidhjet</a></li>
+      </ol>
+    </div>
+
+    <div class="monitor" aria-label="Animacion: një kartelë elektronike që merr sinjalizime">
+      <div class="mon-head">
+        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+        <span class="mon-title">CPOE · Porositë e barnave</span>
+        <div class="seg" role="tablist" aria-label="Lloji i sistemit">
+          <button type="button" role="tab" aria-selected="true" data-hmode="trad">Tradicional</button>
+          <button type="button" role="tab" aria-selected="false" data-hmode="smart">Inteligjent</button>
+        </div>
+      </div>
+      <svg class="ecg" viewBox="0 0 600 70" preserveAspectRatio="none" aria-hidden="true">
+        <path id="ecgPath" d="" fill="none" stroke="#2fe08a" stroke-width="2"/>
+      </svg>
+      <div class="mon-body">
+        <div class="mon-pt">
+          <div><b>A. Krasniqi</b>, 72 v · FA, SKV G3b</div>
+          <div class="chips"><span class="chip red">Alergji: penicilinë</span><span class="chip">Warfarinë 5 mg</span><span class="chip">eGFR 38</span></div>
+          <div class="mon-order">Porosi e re: <b id="heroOrder">Ibuprofen 400 mg × 3</b></div>
+        </div>
+        <div class="mon-stack" id="heroStack" aria-live="off"></div>
+      </div>
+      <div class="mon-foot">
+        <div><span id="heroCount">0</span><small>sinjalizime / orë</small></div>
+        <div><span id="heroInt">0</span><small>ndërprerëse</small></div>
+        <div><span id="heroMiss">0</span><small>kritike të humbura</small></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap"><div class="stats">
+    <div class="stat"><b>49–96%</b><span>e paralajmërimeve për sigurinë e barnave anashkalohen nga mjekët</span><cite>van der Sijs et al., JAMIA 2006</cite></div>
+    <div class="stat"><b>39%</b><span>e gabimeve që çojnë në ngjarje të padëshiruara nga barnat ndodhin në fazën e përshkrimit</span><cite>Leape et al., JAMA 1995</cite></div>
+    <div class="stat"><b>42 mld $</b><span>kosto globale vjetore e vlerësuar e gabimeve në medikamente</span><cite>OBSH, Medication Without Harm, 2017</cite></div>
+  </div></div>
+</section>
+
+<!-- ============ 1. PROBLEMI ============ -->
+<section class="sec slide" id="problemi" data-title="1 · Problemi">
+  <div class="wrap">
+    <header class="sec-head">
+      <span class="num">1</span>
+      <div>
+        <h2>Sinjalizimet klinike dhe rëndësia e tyre në sigurinë e pacientit</h2>
+        <p class="sub">Një <b>sinjalizim klinik</b> është një njoftim automatik që sistemi informatik shëndetësor i jep profesionistit në momentin e vendimit — zakonisht kur përshkruan, verifikon ose administron një bar — për ta paralajmëruar për një rrezik të mundshëm për pacientin dhe për t'i sugjeruar një veprim.</p>
+      </div>
+    </header>
+
+    <div class="tabs" role="tablist" aria-label="Llojet e sinjalizimeve">
+      <button role="tab" type="button" aria-selected="true" data-tab="t-alg">Alergjitë ndaj medikamenteve</button>
+      <button role="tab" type="button" aria-selected="false" data-tab="t-ddi">Ndërveprimet midis barnave</button>
+      <button role="tab" type="button" aria-selected="false" data-tab="t-ci">Efektet anësore dhe kundërindikacionet</button>
+      <button role="tab" type="button" aria-selected="false" data-tab="t-err">Parandalimi i gabimeve</button>
+    </div>
+
+    <div class="tabpanels">
+      <article class="tp" id="t-alg" role="tabpanel">
+        <div class="tp-text">
+          <h3>Alergjitë ndaj medikamenteve</h3>
+          <p>Sistemi krahason barin e porositur me alergjitë e regjistruara në kartelë — jo vetëm me emrin e barit, por me <b>klasën farmakologjike</b>. Një pacient alergjik ndaj penicilinës duhet paralajmëruar edhe për amoksicilinën.</p>
+          <ul class="ticks">
+            <li><b>Përputhje e drejtpërdrejtë</b> — i njëjti bar ose e njëjta klasë: rrezik i lartë.</li>
+            <li><b>Reaktivitet i kryqëzuar</b> — p.sh. penicilinë → cefalosporinë: rrezik real, por i ulët (rreth 1–2%), më i ulët për gjeneratat e treta.</li>
+            <li><b>Cilësia e të dhënave</b> — "alergjitë" e regjistruara shpesh janë intoleranca (p.sh. të përziera), gjë që gjeneron sinjalizime të panevojshme.</li>
+          </ul>
+        </div>
+        <div class="mock-alert sev-critical">
+          <div class="ma-h"><span class="sev-tag critical">Kritik</span> Alergji e dokumentuar</div>
+          <p><b>Amoksicilinë 500 mg</b> i përket klasës së penicilinave. Pacienti ka histori <b>anafilaksie ndaj penicilinës</b> (2019).</p>
+          <div class="ma-a"><span class="pill">Anulo porosinë</span><span class="pill ok">Zëvendëso: azitromicinë</span><span class="pill muted">Anashkalo me arsye</span></div>
+        </div>
+      </article>
+
+      <article class="tp" id="t-ddi" role="tabpanel" hidden>
+        <div class="tp-text">
+          <h3>Ndërveprimet midis barnave</h3>
+          <p>Kur dy barna ndikojnë njëri-tjetrin, efekti mund të forcohet, dobësohet ose të shfaqet toksicitet. Mekanizmat kryesorë:</p>
+          <ul class="ticks">
+            <li><b>Farmakokinetikë</b> — një bar frenon enzimat (p.sh. CYP3A4, CYP2C9) që metabolizojnë tjetrin: klaritromicina rrit nivelin e simvastatinës deri në rabdomiolizë.</li>
+            <li><b>Farmakodinamikë</b> — efekte të njëjta mblidhen: warfarina + ibuprofeni rrisin rrezikun e gjakderdhjes; dy barna që zgjasin intervalin QT rrisin rrezikun e aritmisë.</li>
+            <li><b>Sindroma toksike</b> — tramadoli ose linezolidi me një SSRI mund të shkaktojnë sindromë serotoninergjike.</li>
+          </ul>
+        </div>
+        <div class="mock-alert sev-high">
+          <div class="ma-h"><span class="sev-tag high">I lartë</span> Ndërveprim bar–bar</div>
+          <p><b>Ibuprofen</b> + <b>warfarinë</b> (në terapi): rrezik i rritur i gjakderdhjes gastrointestinale.</p>
+          <div class="ma-a"><span class="pill ok">Zëvendëso: paracetamol</span><span class="pill muted">Anashkalo me arsye</span></div>
+        </div>
+      </article>
+
+      <article class="tp" id="t-ci" role="tabpanel" hidden>
+        <div class="tp-text">
+          <h3>Efektet anësore dhe kundërindikacionet</h3>
+          <p>Disa barna janë të rrezikshme për <b>gjendje të caktuara të pacientit</b>. Sistemi lexon diagnozat, analizat dhe të dhënat demografike:</p>
+          <ul class="ticks">
+            <li><b>Funksioni renal</b> — metformina kundërindikohet kur eGFR &lt; 30 mL/min/1,73 m².</li>
+            <li><b>Shtatzënia</b> — frenuesit e ACE janë fetotoksikë; AINS shmangen nga java e 20-të.</li>
+            <li><b>Mosha</b> — kodeina dhe tramadoli kundërindikohen te fëmijët nën 12 vjeç; kriteret Beers për të moshuarit.</li>
+            <li><b>Analizat</b> — kaliumi i lartë, QTc i zgjatur, INR jashtë intervalit.</li>
+          </ul>
+        </div>
+        <div class="mock-alert sev-critical">
+          <div class="ma-h"><span class="sev-tag critical">Kritik</span> Kundërindikacion — shtatzëni</div>
+          <p><b>Lisinopril</b> te pacientja në javën e 22-të të shtatzënisë: rrezik oligohidramnioze dhe dëmtimi renal fetal.</p>
+          <div class="ma-a"><span class="pill ok">Alternativë: labetalol / nifedipinë</span><span class="pill">Anulo</span></div>
+        </div>
+      </article>
+
+      <article class="tp" id="t-err" role="tabpanel" hidden>
+        <div class="tp-text">
+          <h3>Parandalimi i gabimeve mjekësore</h3>
+          <p>Gabimet me medikamente ndodhin përgjatë gjithë procesit. Sinjalizimet në momentin e <b>përshkrimit</b> kapin gabimin aty ku lind më shpesh, përpara se të arrijë te pacienti.</p>
+          <div class="bars" aria-label="Ku ndodhin gabimet që çojnë në ngjarje të padëshiruara nga barnat">
+            <div class="brow"><span>Përshkrimi</span><div><i style="width:39%" class="hot"></i></div><b>39%</b></div>
+            <div class="brow"><span>Transkriptimi</span><div><i style="width:12%"></i></div><b>12%</b></div>
+            <div class="brow"><span>Dispensimi</span><div><i style="width:11%"></i></div><b>11%</b></div>
+            <div class="brow"><span>Administrimi</span><div><i style="width:38%"></i></div><b>38%</b></div>
+          </div>
+          <p class="note">Burimi: Leape LL et al., <i>Systems analysis of adverse drug events</i>, JAMA 1995.</p>
+        </div>
+        <div class="chain" aria-label="Zinxhiri i përdorimit të medikamentit">
+          <div class="ch"><b>Përshkrimi</b><span>CPOE + CDSS: alergji, ndërveprime, doza</span></div>
+          <div class="ch"><b>Verifikimi farmaceutik</b><span>Kontroll i dytë nga farmacisti</span></div>
+          <div class="ch"><b>Dispensimi</b><span>Barkod, kabinete automatike</span></div>
+          <div class="ch"><b>Administrimi</b><span>eMAR + skanim barkodi te shtrati</span></div>
+          <div class="ch"><b>Monitorimi</b><span>Analiza, reagime, farmakovigjilencë</span></div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 2. TEKNOLOGJIA ============ -->
+<section class="sec alt slide" id="teknologjia" data-title="2 · Teknologjia">
+  <div class="wrap">
+    <header class="sec-head">
+      <span class="num">2</span>
+      <div>
+        <h2>Aplikacionet dhe sistemet teknologjike për sinjalizimet klinike</h2>
+        <p class="sub">Sinjalizimi lind nga bashkëpunimi i disa sistemeve: kartela elektronike mban të dhënat, sistemi i mbështetjes së vendimeve i vlerëson dhe standardet e ndërveprueshmërisë i lidhin. Klikoni çdo hap ose dërgoni një porosi provë.</p>
+      </div>
+    </header>
+
+    <div class="pipe" id="pipe">
+      <button type="button" class="node" data-node="0"><b>1</b><span>Mjeku nënshkruan porosinë</span><small>CPOE</small></button>
+      <button type="button" class="node" data-node="1"><b>2</b><span>EHR mbledh kontekstin</span><small>HL7 FHIR</small></button>
+      <button type="button" class="node" data-node="2"><b>3</b><span>Thirrja e shërbimit CDS</span><small>CDS Hooks · order-sign</small></button>
+      <button type="button" class="node" data-node="3"><b>4</b><span>Motori i rregullave</span><small>Baza e njohurive</small></button>
+      <button type="button" class="node" data-node="4"><b>5</b><span>Vlerësimi i rëndësisë</span><small>Rregulla + AI</small></button>
+      <button type="button" class="node" data-node="5"><b>6</b><span>Karta e sinjalizimit</span><small>Veprim / anashkalim</small></button>
+    </div>
+    <div class="pipe-ctl">
+      <button class="btn primary sm" id="pipeRun" type="button">Dërgo një porosi provë</button>
+      <span class="note" id="pipeStatus">Porosia: Ibuprofen 400 mg × 3 për A. Krasniqi (në warfarinë)</span>
+    </div>
+    <div class="pipe-detail" id="pipeDetail" aria-live="polite"></div>
+
+    <div class="cards5">
+      <article class="card">
+        <h3>Kartelat elektronike të pacientëve (EHR)</h3>
+        <p>Regjistri dixhital i historisë së pacientit: diagnozat, alergjitë, barnat aktive, analizat, shenjat vitale. Moduli <b>CPOE</b> (porositja elektronike) është vendi ku shfaqen sinjalizimet e përshkrimit.</p>
+      </article>
+      <article class="card">
+        <h3>Sistemet e mbështetjes së vendimmarrjes klinike (CDSS)</h3>
+        <p><b>Të bazuara në njohuri</b>: rregulla "nëse–atëherë" mbi baza të dhënash barnash. <b>Jo të bazuara në njohuri</b>: modele të mësimit makinerik që mësojnë nga të dhënat. Shumica e sinjalizimeve sot janë të llojit të parë.</p>
+      </article>
+      <article class="card">
+        <h3>Si identifikohen alergjitë dhe ndërveprimet</h3>
+        <p>Barnat kodifikohen me terminologji standarde (p.sh. <b>ATC</b>, RxNorm) dhe alergjitë si <b>AllergyIntolerance</b> me klasë, reagim dhe ashpërsi. Motori kërkon çiftet në tabelat e ndërveprimeve dhe krahason me klasat, analizat dhe dozat.</p>
+      </article>
+      <article class="card">
+        <h3>Inteligjenca artificiale në sinjalizime</h3>
+        <p>Modele që parashikojnë nëse një sinjalizim do të anashkalohet, përpunim i gjuhës natyrore për alergji të shkruara si tekst i lirë, dhe vlerësim rreziku i personalizuar. Kërkojnë validim klinik dhe transparencë.</p>
+      </article>
+      <article class="card">
+        <h3>Monitorimi dhe dokumentimi i reagimeve</h3>
+        <p><b>Farmakovigjilenca</b>: reagimet e padëshiruara regjistrohen, vlerësohen për shkakësi (p.sh. shkalla Naranjo) dhe raportohen te autoriteti kombëtar (në Shqipëri: AKBPM). Reagimi i dokumentuar bëhet sinjalizim për porositë e ardhshme.</p>
+      </article>
+    </div>
+
+    <details class="code">
+      <summary>Shembull: karta që kthen një shërbim CDS Hooks</summary>
+      <div class="code-bar"><button class="btn ghost sm" type="button" id="copyJson">Kopjo</button></div>
+<pre><code id="cdsJson">{
+  "cards": [{
+    "uuid": "4e0a3a1e-6a0b-4c5a-9e1f-2b7c1d9a0f11",
+    "summary": "Ibuprofen + warfarinë: rrezik i lartë gjakderdhjeje",
+    "indicator": "critical",
+    "detail": "AINS frenojnë trombocitet dhe dëmtojnë mukozën gastrike.",
+    "source": { "label": "Baza e njohurive të ndërveprimeve" },
+    "selectionBehavior": "at-most-one",
+    "suggestions": [{
+      "label": "Zëvendëso me paracetamol 1 g × 3",
+      "actions": [
+        { "type": "delete", "description": "Hiq ibuprofenin",
+          "resourceId": ["MedicationRequest/ibuprofen-draft"] },
+        { "type": "create", "description": "Shto paracetamol",
+          "resource": { "resourceType": "MedicationRequest" } }
+      ]
+    }],
+    "overrideReasons": [
+      { "code": "benefit-outweighs-risk", "display": "Përfitimi tejkalon rrezikun" },
+      { "code": "will-monitor", "display": "Do të monitorohet INR" }
+    ]
+  }]
+}</code></pre>
+    </details>
+  </div>
+</section>
+
+<!-- ============ 3. SFIDA ============ -->
+<section class="sec band-dark slide" id="sfida" data-title="3 · Sfida">
+  <div class="wrap">
+    <header class="sec-head">
+      <span class="num">3</span>
+      <div>
+        <h2>Alert Fatigue — lodhja nga sinjalizimet</h2>
+        <p class="sub"><b>Alert fatigue</b> është gjendja kur profesionistët e shëndetësisë, të ekspozuar ndaj një numri të madh sinjalizimesh — shumica pa rëndësi klinike — <b>desensibilizohen</b> dhe fillojnë t'i injorojnë ose t'i anashkalojnë pa i lexuar, përfshirë edhe ato që janë vërtet të rrezikshme.</p>
+      </div>
+    </header>
+
+    <div class="grid3">
+      <article class="card dark">
+        <h3>Shkaqet e mbingarkesës</h3>
+        <ul class="ticks">
+          <li>Baza njohurish shumë të ndjeshme, të ndërtuara nga frika e përgjegjësisë ligjore</li>
+          <li>Pragje të njëjta për të gjithë pacientët, pa kontekst</li>
+          <li>Ndërveprime teorike ose me rëndësi minimale</li>
+          <li>Të dhëna të pasakta: "alergji" që janë intoleranca</li>
+          <li>Sinjalizime ndërprerëse për informacione të thjeshta</li>
+        </ul>
+      </article>
+      <article class="card dark">
+        <h3>Sinjalizime të përsëritura dhe të panevojshme</h3>
+        <ul class="ticks">
+          <li>I njëjti paralajmërim për një kombinim që pacienti e merr prej vitesh</li>
+          <li>Rishfaqje në çdo rinovim të porosisë</li>
+          <li>Paralajmërim për barna të ndërprera ose kombinime të qëllimshme</li>
+          <li>I njëjti sinjalizim për mjekun, farmacistin dhe infermierin</li>
+        </ul>
+      </article>
+      <article class="card dark">
+        <h3>Pasojat për sigurinë e pacientit</h3>
+        <ul class="ticks">
+          <li>Sinjalizimet kritike humbin mes zhurmës</li>
+          <li>Ngjarje të padëshiruara që mund të parandaloheshin</li>
+          <li>Kohë e humbur, ndërprerje të punës, stres dhe <i>burnout</i></li>
+          <li>Humbje besimi te sistemi — "efekti i djalit që thërriste ujku"</li>
+        </ul>
+      </article>
+    </div>
+
+    <div class="override">
+      <div>
+        <h3>Injorimi i paralajmërimeve nga personeli</h3>
+        <p>Studimet raportojnë se <b>49% deri 96%</b> e paralajmërimeve për sigurinë e barnave anashkalohen (van der Sijs et al., 2006). Ancker et al. (2017) gjetën se probabiliteti i pranimit të një sinjalizimi ulet ndjeshëm me rritjen e numrit të sinjalizimeve dhe sidomos të atyre të përsëritura për të njëjtin pacient. Provojeni vetë më poshtë.</p>
+      </div>
+      <div class="range" aria-label="Diapazoni i anashkalimeve të raportuara">
+        <div class="range-track"><i style="left:49%;width:47%"></i></div>
+        <div class="range-lab"><span>0%</span><span>49%</span><span>96%</span><span>100%</span></div>
+      </div>
+    </div>
+
+    <!-- Simulatori -->
+    <div class="sim" id="sfida-sim">
+      <div class="sim-head">
+        <div>
+          <h3>Simulim: një turn me sinjalizime</h3>
+          <p>Për 45 sekonda do të shfaqen sinjalizime gjithnjë e më shpesh. <b>Vepro</b> vetëm për ato me rrezik real për pacientin, <b>anashkalo</b> të tjerat. Një sinjalizim zhduket pas 6 sekondash nëse nuk e trajtoni.</p>
+        </div>
+        <div class="sim-ctl">
+          <div class="seg" role="tablist" aria-label="Sistemi në simulim">
+            <button type="button" role="tab" aria-selected="true" data-smode="trad">Tradicional</button>
+            <button type="button" role="tab" aria-selected="false" data-smode="smart">Inteligjent</button>
+          </div>
+          <button class="btn primary" id="simStart" type="button">Fillo turnin</button>
+        </div>
+      </div>
+      <div class="sim-body">
+        <div class="sim-hud">
+          <div><b id="simTime">45</b><small>sekonda</small></div>
+          <div><b id="simSeen">0</b><small>sinjalizime</small></div>
+          <div><b id="simRt">–</b><small>reagimi mesatar</small></div>
+          <div><b id="simCrit">0/0</b><small>kritike të trajtuara</small></div>
+        </div>
+        <div class="sim-stage" id="simStage"><p class="sim-empty">Zgjidhni sistemin dhe shtypni <b>Fillo turnin</b>.</p></div>
+      </div>
+      <div class="sim-result" id="simResult" hidden></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4. ZGJIDHJET ============ -->
+<section class="sec slide" id="zgjidhjet" data-title="4 · Zgjidhjet">
+  <div class="wrap">
+    <header class="sec-head">
+      <span class="num">4</span>
+      <div>
+        <h2>Strategjitë për përmirësimin e sinjalizimeve klinike dhe e ardhmja e tyre</h2>
+        <p class="sub">Qëllimi nuk është më pak siguri, por <b>më pak zhurmë</b>: sinjalizimi i duhur, personit të duhur, në formatin e duhur, në kanalin e duhur dhe në kohën e duhur — "pesë të drejtat" e CDS (Osheroff et al.).</p>
+      </div>
+    </header>
+
+    <div class="tiers-wrap">
+      <div>
+        <h3>Klasifikimi i sinjalizimeve sipas nivelit të rrezikut</h3>
+        <p>Çdo nivel ka sjellje të ndryshme në ekran. Vetëm rreziqet më të rënda e ndalojnë punën e mjekut. Paterno et al. (2009) treguan se sinjalizimet me nivele ashpërsie respektohen më shpesh se ato pa nivele.</p>
+        <div class="tiers" id="tiers">
+          <button type="button" class="tier t1" data-tier="0"><b>Kritik</b><span>Ndalesë e fortë</span></button>
+          <button type="button" class="tier t2" data-tier="1"><b>I lartë</b><span>Ndërprerës, anashkalim me arsye</span></button>
+          <button type="button" class="tier t3" data-tier="2"><b>Mesatar</b><span>Pasiv, brenda formularit</span></button>
+          <button type="button" class="tier t4" data-tier="3"><b>Informativ</b><span>I heshtur, vetëm në regjistër</span></button>
+        </div>
+      </div>
+      <div class="tier-detail" id="tierDetail" aria-live="polite"></div>
+    </div>
+
+    <div class="grid2">
+      <article class="card">
+        <h3>Reduktimi i sinjalizimeve të panevojshme</h3>
+        <ul class="ticks">
+          <li>Analizoni të dhënat e anashkalimeve: rregullat që anashkalohen &gt;90% rishikohen ose çaktivizohen</li>
+          <li>Ndërprerës vetëm për listën e kufizuar të ndërveprimeve me prioritet të lartë (Phansalkar et al., 2012)</li>
+          <li>Mos përsëritni një sinjalizim të pranuar për të njëjtin pacient dhe kombinim</li>
+          <li>Bashkoni sinjalizimet e një porosie në një kartë të vetme</li>
+          <li>Komitet qeverisjeje me mjekë, farmacistë dhe informatikanë</li>
+        </ul>
+      </article>
+      <article class="card">
+        <h3>Personalizimi sipas pacientit dhe përdoruesit</h3>
+        <ul class="ticks">
+          <li><b>Pacienti</b>: pragje sipas moshës, eGFR, kaliumit, QTc, shtatzënisë</li>
+          <li><b>Lloji i reagimit</b>: anafilaksi ≠ skuqje e lehtë ≠ intolerancë</li>
+          <li><b>Roli</b>: kardiologu nuk ka nevojë për sinjalizimin e "bridging" me heparinë; farmacisti sheh më shumë detaje</li>
+          <li><b>Historiku</b>: kombinimi i tolëruar prej kohësh ulet në nivel</li>
+        </ul>
+      </article>
+    </div>
+
+    <div class="batch card">
+      <div class="batch-head">
+        <div>
+          <h3>Sa ndryshon numri i sinjalizimeve?</h3>
+          <p>Ekzekutoni të njëjtin motor rregullash të demos mbi porosi të rastësishme për katër pacientët e demos dhe krahasoni sjelljen e dy sistemeve.</p>
+        </div>
+        <button class="btn primary" type="button" id="batchRun">Simulo 500 porosi</button>
+      </div>
+      <div id="batchOut" class="batch-out"><p class="note">Rezultati shfaqet këtu.</p></div>
+    </div>
+
+    <div class="grid2">
+      <article class="card">
+        <h3>Inteligjenca artificiale për sinjalizime më të sakta</h3>
+        <ul class="ticks">
+          <li>Modele që parashikojnë probabilitetin e anashkalimit dhe ulin nivelin e sinjalizimeve me vlerë të ulët</li>
+          <li>Përpunim i gjuhës natyrore për të pastruar listat e alergjive</li>
+          <li>Rrezik i personalizuar nga të dhënat laboratorike në kohë reale</li>
+          <li>Shpjegime të qarta "pse" për çdo sinjalizim</li>
+        </ul>
+        <p class="note">Kufizime: kërkojnë validim klinik, kontroll për paragjykime dhe transparencë. Në BE, softueri mjekësor me AI trajtohet si sistem me rrezik të lartë sipas Aktit të AI dhe rregullores MDR.</p>
+      </article>
+      <article class="card">
+        <h3>Zhvillimi i sistemeve më efikase dhe inteligjente</h3>
+        <ol class="timeline">
+          <li><b>Sot</b><span>Rregulla statike, sinjalizime pop-up, shkallë të larta anashkalimi</span></li>
+          <li><b>Afat i shkurtër</b><span>Nivele ashpërsie, shtypje e përsëritjeve, monitorim i anashkalimeve</span></li>
+          <li><b>Afat i mesëm</b><span>CDS Hooks + FHIR, shërbime të ndërkëmbyeshme, kontekst laboratorik në kohë reale</span></li>
+          <li><b>Afat i gjatë</b><span>Modele AI të validuara, të mësuara vazhdimisht, me ndërhyrje vetëm kur ndryshojnë vendimin</span></li>
+        </ol>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DEMO ============ -->
+<section class="sec demo-sec slide" id="demo" data-title="Demo">
+  <div class="wrap">
+    <header class="sec-head demo-head">
+      <div>
+        <h2>Demo: sistemi i porosive me mbështetje vendimesh</h2>
+        <p class="sub">Zgjidhni një pacient, porositni një bar dhe shikoni si reagon sistemi. Ndërroni mes sistemit <b>tradicional</b> dhe atij <b>inteligjent</b> për të njëjtën porosi.</p>
+      </div>
+      <div class="demo-ctl">
+        <button class="btn primary" type="button" id="tourBtn">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>
+          Demo e udhëhequr
+        </button>
+        <button class="btn ghost" type="button" id="resetBtn">Rifillo</button>
+      </div>
+    </header>
+
+    <p class="disclaimer">Simulim edukativ me pacientë fiktivë. Rregullat bazohen në burime klinike, por ky nuk është mjet klinik dhe nuk zëvendëson gjykimin profesional.</p>
+
+    <div class="ehr" id="ehr">
+      <div class="ehr-top">
+        <div class="seg big" role="tablist" aria-label="Sistemi">
+          <button type="button" role="tab" aria-selected="true" data-mode="trad">Sistem tradicional</button>
+          <button type="button" role="tab" aria-selected="false" data-mode="smart">Sistem inteligjent</button>
+        </div>
+        <label class="role">Roli
+          <select id="roleSel">
+            <option value="gp">Mjek (mjekësi e brendshme)</option>
+            <option value="card">Kardiolog</option>
+            <option value="pharm">Farmacist klinik</option>
+          </select>
+        </label>
+        <div class="ehr-tabs" role="tablist" aria-label="Pamja">
+          <button type="button" role="tab" aria-selected="true" data-view="v-order">Porositë</button>
+          <button type="button" role="tab" aria-selected="false" data-view="v-adr">Raporto reagim</button>
+          <button type="button" role="tab" aria-selected="false" data-view="v-stats">Krahasimi</button>
+        </div>
+      </div>
+
+      <div class="ehr-grid">
+        <aside class="pts" aria-label="Pacientët">
+          <h4>Pacientët</h4>
+          <div id="ptList"></div>
+        </aside>
+
+        <div class="ehr-main">
+          <div class="pt-card" id="ptCard"></div>
+
+          <div class="view" id="v-order">
+            <form class="order" id="orderForm" autocomplete="off">
+              <h4>Porosi e re medikamenti</h4>
+              <div class="of-grid">
+                <label class="f-drug">Bari
+                  <input id="drugIn" list="drugList" placeholder="Kërko barin…" required>
+                  <datalist id="drugList"></datalist>
+                </label>
+                <label>Doza
+                  <div class="unit"><input id="doseIn" type="number" min="0" step="any" inputmode="decimal" required><span id="unitOut">mg</span></div>
+                </label>
+                <label>Frekuenca
+                  <select id="freqIn">
+                    <option value="1">1 herë në ditë</option>
+                    <option value="2">2 herë në ditë</option>
+                    <option value="3">3 herë në ditë</option>
+                    <option value="4">4 herë në ditë</option>
+                    <option value="6">çdo 4 orë (6×)</option>
+                  </select>
+                </label>
+                <label>Kohëzgjatja
+                  <select id="durIn"><option>3 ditë</option><option selected>7 ditë</option><option>14 ditë</option><option>E vazhdueshme</option></select>
+                </label>
+              </div>
+              <div class="of-foot">
+                <span class="note" id="dailyOut">Doza ditore: –</span>
+                <button class="btn primary" type="submit" id="signBtn">Nënshkruaj porosinë</button>
+              </div>
+              <div class="quick" id="quick" aria-label="Porosi të shpejta për këtë pacient"></div>
+              <div class="passive" id="passive" aria-live="polite"></div>
+            </form>
+          </div>
+
+          <div class="view" id="v-adr" hidden>
+            <form class="adr" id="adrForm" autocomplete="off">
+              <h4>Raport i reagimit të padëshiruar (farmakovigjilencë)</h4>
+              <div class="of-grid">
+                <label>Bari i dyshuar<select id="adrDrug" required></select></label>
+                <label>Ashpërsia
+                  <select id="adrSev"><option value="mild">E lehtë</option><option value="moderate">Mesatare</option><option value="severe">E rëndë</option><option value="life">Kërcënuese për jetën</option></select>
+                </label>
+                <label class="f-wide">Përshkrimi i reagimit<input id="adrDesc" required placeholder="p.sh. urtikarie e përgjithshme 2 orë pas dozës së parë"></label>
+                <label>Lloji
+                  <select id="adrType"><option value="allergy">Alergji (imunologjike)</option><option value="intol">Intolerancë / efekt anësor</option></select>
+                </label>
+                <label>Rezultati
+                  <select id="adrOut"><option>Në përmirësim</option><option>I shëruar</option><option>I pashëruar</option><option>Me pasoja</option></select>
+                </label>
+              </div>
+              <h4 class="mt">Vlerësimi i shkakësisë — shkalla Naranjo</h4>
+              <div class="naranjo" id="naranjo"></div>
+              <div class="nar-score"><span>Pikët: <b id="narPts">0</b></span><span id="narCat" class="sev-tag info">I dyshimtë</span></div>
+              <div class="of-foot">
+                <span class="note">Raporti shtohet në kartelë dhe krijon sinjalizim për porositë e ardhshme.</span>
+                <button class="btn primary" type="submit">Regjistro raportin</button>
+              </div>
+            </form>
+            <div id="adrList" class="adr-list"></div>
+          </div>
+
+          <div class="view" id="v-stats" hidden>
+            <div class="cmp" id="cmp"></div>
+          </div>
+        </div>
+
+        <aside class="side" aria-label="Paneli i sinjalizimeve">
+          <div class="meters" id="meters"></div>
+          <h4>Regjistri i aktivitetit</h4>
+          <ol class="log" id="log"></ol>
+        </aside>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PËRMBYLLJA ============ -->
+<section class="sec band-dark slide" id="perfundimi" data-title="Përfundimi">
+  <div class="wrap">
+    <h2 class="center">Problemi → Teknologjia → Sfida → Zgjidhjet</h2>
+    <div class="recap">
+      <div><b>Problemi</b><p>Gabimet me medikamente janë të shpeshta dhe të kushtueshme; shumë lindin në momentin e përshkrimit.</p></div>
+      <div><b>Teknologjia</b><p>EHR + CDSS kontrollojnë automatikisht alergjitë, ndërveprimet, dozat dhe kundërindikacionet.</p></div>
+      <div><b>Sfida</b><p>Shumë sinjalizime pa rëndësi çojnë në alert fatigue — edhe paralajmërimet kritike injorohen.</p></div>
+      <div><b>Zgjidhjet</b><p>Nivele rreziku, më pak zhurmë, personalizim dhe AI e validuar: më pak sinjalizime, por më të rëndësishme.</p></div>
+    </div>
+
+    <details class="refs">
+      <summary>Burimet</summary>
+      <ol>
+        <li>van der Sijs H, Aarts J, Vulto A, Berg M. Overriding of drug safety alerts in computerized physician order entry. <i>J Am Med Inform Assoc</i>. 2006;13(2):138–147.</li>
+        <li>Leape LL, Bates DW, Cullen DJ, et al. Systems analysis of adverse drug events. <i>JAMA</i>. 1995;274(1):35–43.</li>
+        <li>Ancker JS, Edwards A, Nosal S, et al. Effects of workload, work complexity, and repeated alerts on alert fatigue in a clinical decision support system. <i>BMC Med Inform Decis Mak</i>. 2017;17:36.</li>
+        <li>Paterno MD, Maviglia SM, Gorman PN, et al. Tiering drug–drug interaction alerts by severity increases compliance rates. <i>J Am Med Inform Assoc</i>. 2009;16(1):40–46.</li>
+        <li>Phansalkar S, Desai AA, Bell D, et al. High-priority drug–drug interactions for use in electronic health records. <i>J Am Med Inform Assoc</i>. 2012;19(5):735–743.</li>
+        <li>Osheroff JA, et al. <i>Improving Outcomes with Clinical Decision Support: An Implementer's Guide</i>. 2nd ed. HIMSS; 2012.</li>
+        <li>Naranjo CA, Busto U, Sellers EM, et al. A method for estimating the probability of adverse drug reactions. <i>Clin Pharmacol Ther</i>. 1981;30(2):239–245.</li>
+        <li>World Health Organization. <i>Medication Without Harm — WHO Global Patient Safety Challenge</i>. 2017.</li>
+        <li>AHRQ Patient Safety Network. Alert Fatigue — Patient Safety Primer.</li>
+        <li>HL7 International. CDS Hooks Specification, v2.0; HL7 FHIR R4.</li>
+        <li>U.S. FDA Drug Safety Communications: kodeina dhe tramadoli te fëmijët (2017); AINS nga java e 20-të e shtatzënisë (2020).</li>
+        <li>American Geriatrics Society. 2023 Updated AGS Beers Criteria®.</li>
+      </ol>
+    </details>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">Projekt edukativ · Sinjalizimet klinike dhe Alert Fatigue · Pacientët dhe të dhënat e demos janë fiktive.</div>
+</footer>
+
+<!-- Modal i sinjalizimeve -->
+<div class="modal" id="modal" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle" id="modalBox"></div>
+</div>
+
+<!-- Udhëzuesi -->
+<div class="tour" id="tour" hidden>
+  <div class="tour-box">
+    <div class="tour-step" id="tourStep">1/10</div>
+    <p id="tourText"></p>
+    <div class="tour-ctl">
+      <button class="btn ghost sm" type="button" id="tourExit">Mbyll</button>
+      <button class="btn ghost sm" type="button" id="tourAuto">Auto: joaktive</button>
+      <button class="btn primary sm" type="button" id="tourNext">Tjetër</button>
+    </div>
+  </div>
+</div>
+
+<!-- Prezantimi -->
+<nav class="dots" id="dots" aria-label="Sllajdet" hidden></nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
